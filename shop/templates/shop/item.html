@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ item.name }}</title>
+    <script src="https://js.stripe.com/v3/"></script>
+</head>
+<body>
+    <h1>{{ item.name }}</h1>
+    <p><strong>Описание товара:</strong>{{ item.description }} </p>
+    <p><strong>Цена товара:</strong>{{ item.price }} </p>
+    <br>
+    <button id="checkout-button">Купить</button>
+
+    <script type="text/javascript">
+        const stripe = Stripe('{{ STRIPE_PUBLISHABLE_KEY }}');
+        const checkoutButton = document.getElementById('checkout-button');
+
+        checkoutButton.addEventListener('click', function () {
+            checkoutButton.disabled = true;
+            checkoutButton.innerText = 'Загрузка';
+
+            fetch("{% url 'shop:buy_item' id=item.id %}")
+            .then(function (response){
+                return response.json();
+            })
+            .then(function (session) {
+                return stripe.redirectToCheckout({sessionId:session.id});
+            })
+            .then(function (result){
+                if(result.error) {
+                    alert(result.error);
+                    checkoutButton.disabled = false;
+                    checkoutButton.innerText = "Купить"; 
+                }
+            })
+            .catch(function (error) {
+                console.error("Оштбка запроса сессии: " , error);
+                checkoutButton.disabled = false;
+                checkoutButton.innerText = "Купить";
+            });
+        });
+    </script>
+</body>
+</html>
