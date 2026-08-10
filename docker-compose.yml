@@ -1,0 +1,27 @@
+services:
+  web:
+    build: .
+    container_name: stripe_django
+    env_file:
+      - .env
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+    command: >
+      sh -c "python manage.py migrate &&
+            python manage.py collectstatic --noinput &&
+            gunicorn --bind 0.0.0.0:8000 myproject.wsgi:application"
+
+  db:
+    image: postgres:16
+    container_name: stripe_postgres
+    environment:
+      POSTGRES_DB: stripe_db
+      POSTGRES_USER: stripe_user
+      POSTGRES_PASSWORD: stripe_password
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:

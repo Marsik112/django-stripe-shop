@@ -1,6 +1,7 @@
 import stripe
 from django.shortcuts import render, get_object_or_404
 from django.conf import settings
+from django.urls import reverse
 from django.http import JsonResponse
 from .models import Item
 
@@ -34,8 +35,8 @@ def create_checkout_session(request, id):
             },
         ],
         mode='payment',
-        success_url='http://127.0.0.1:8000/success/',
-        cancel_url='http://127.0.0.1:8000/cancel/',
+        success_url = request.build_absolute_uri(reverse('success')),
+        cancel_url = request.build_absolute_uri(reverse('cancel')),
     )
     return JsonResponse({
         'id': checkout_session.id
