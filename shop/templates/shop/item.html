@@ -8,7 +8,13 @@
 <body>
     <h1>{{ item.name }}</h1>
     <p><strong>Описание товара:</strong>{{ item.description }} </p>
-    <p><strong>Цена товара:</strong>{{ item.price }} </p>
+    <p><strong>Цена товара:</strong><p>{{ item.price }}
+        {% if item.currency == "rub" %}
+            ₽
+        {% elif item.currency == "usd" %}
+            $
+        {% endif %}
+    </p>
     <br>
     <button id="checkout-button">Купить</button>
 
@@ -29,7 +35,7 @@
             })
             .then(function (result){
                 if(result.error) {
-                    alert(result.error);
+                    alert(result.error.message);
                     checkoutButton.disabled = false;
                     checkoutButton.innerText = "Купить"; 
                 }
