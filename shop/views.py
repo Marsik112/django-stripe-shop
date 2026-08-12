@@ -127,9 +127,17 @@ def create_checkout_session_order(request, id):
 def order_page(request, id):
     order = get_object_or_404(Order, id=id)
 
+    currencies = {
+        orderitem.item.currency
+        for orderitem in order.positions.all()
+    }
+
+    has_multiple_currencies = len(currencies) > 1
+
     context = {
         "order": order,
         "STRIPE_PUBLISHABLE_KEY": settings.STRIPE_PUBLISHABLE_KEY,
+        "has_multiple_currencies": has_multiple_currencies,
     }
 
     return render(request, "shop/order.html", context)

@@ -47,7 +47,15 @@
 </p>
 </p>
 
-<button id="buy-button">Купить</button>
+{% if has_multiple_currencies %}
+    <p>
+        Нельзя оплатить заказ: товары имеют разные валюты.
+        Создайте отдельные заказы для каждой валюты.
+    </p>
+    <button id="buy-button" disabled>Купить</button>
+{% else %}
+    <button id="buy-button">Купить</button>
+{% endif %}
 
 <script src="https://js.stripe.com/v3/"></script>
 
